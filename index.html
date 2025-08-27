@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThermoWatch - IoT Thermal Control Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">TW</div>
+          <div class="brand-meta">
+            <div class="brand-title">ThermoWatch</div>
+            <div class="brand-sub">Thermal IoT</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard" aria-current="page">
+            <span class="icon" aria-hidden="true">📊</span>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="devices">
+            <span class="icon" aria-hidden="true">🧰</span>
+            <span>Device Config</span>
+          </button>
+          <button class="nav-item" data-view="profile">
+            <span class="icon" aria-hidden="true">👤</span>
+            <span>Profile</span>
+          </button>
+          <button class="nav-item" data-view="assets">
+            <span class="icon" aria-hidden="true">🏷️</span>
+            <span>Asset Mgmt</span>
+          </button>
+          <button class="nav-item" data-view="alerts">
+            <span class="icon" aria-hidden="true">🔔</span>
+            <span>Alerts</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button id="themeToggle" class="ghost-btn" aria-pressed="false">Light Theme</button>
+        </div>
+      </aside>
+
+      <div class="main-pane">
+        <header class="topbar">
+          <div class="search">
+            <input type="search" id="search" placeholder="Search devices, assets..." aria-label="Search" />
+          </div>
+          <div class="actions">
+            <button id="notifyBtn" class="icon-btn" aria-label="Notifications">
+              <span class="bell">🔔</span>
+              <span id="notifyBadge" class="badge" hidden>0</span>
+            </button>
+            <div class="avatar" role="img" aria-label="User profile">AK</div>
+          </div>
+        </header>
+
+        <main id="main" class="content">
+          <!-- Dashboard View -->
+          <section id="view-dashboard" class="view active" aria-labelledby="dashboard-title">
+            <h1 id="dashboard-title" class="h">Overview</h1>
+            <div class="kpis">
+              <div class="kpi">
+                <div class="kpi-label">Active Devices</div>
+                <div class="kpi-value" id="kpi-active">0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Avg Temperature</div>
+                <div class="kpi-value" id="kpi-avg-temp">-- °C</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Open Alerts</div>
+                <div class="kpi-value" id="kpi-alerts">0</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Temperature Trend</div>
+                <canvas id="tempChart" aria-label="Temperature over time" role="img"></canvas>
+              </div>
+              <div class="card">
+                <div class="card-title">Humidity Trend</div>
+                <canvas id="humChart" aria-label="Humidity over time" role="img"></canvas>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Devices</div>
+                <ul id="deviceList" class="device-list" role="listbox" aria-label="Devices"></ul>
+              </div>
+              <div class="card">
+                <div class="card-title">Device Details</div>
+                <div id="deviceDetails" class="device-details" aria-live="polite"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Device Config View -->
+          <section id="view-devices" class="view" aria-labelledby="devices-title">
+            <h1 id="devices-title" class="h">Device Configuration</h1>
+            <div class="card">
+              <form id="configForm" class="form" autocomplete="off">
+                <div class="form-row">
+                  <label for="deviceSelect">Device</label>
+                  <select id="deviceSelect"></select>
+                </div>
+                <div class="form-row">
+                  <label for="thresholdTemp">Temperature Threshold (°C)</label>
+                  <input type="number" id="thresholdTemp" min="-50" max="150" step="0.1" />
+                </div>
+                <div class="form-row">
+                  <label for="sampleRate">Sample Rate (sec)</label>
+                  <input type="number" id="sampleRate" min="1" max="60" />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn">Save</button>
+                  <button type="button" id="resetConfig" class="secondary-btn">Reset</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Profile View -->
+          <section id="view-profile" class="view" aria-labelledby="profile-title">
+            <h1 id="profile-title" class="h">Profile</h1>
+            <div class="card">
+              <div class="stack">
+                <div><strong>Name:</strong> Alex Kim</div>
+                <div><strong>Role:</strong> Operator</div>
+                <div><strong>Email:</strong> alex.kim@example.com</div>
+                <div><strong>Notifications:</strong> Email, In-app</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Asset Management View -->
+          <section id="view-assets" class="view" aria-labelledby="assets-title">
+            <h1 id="assets-title" class="h">Asset Management</h1>
+            <div class="card">
+              <ul id="assetList" class="asset-list"></ul>
+            </div>
+          </section>
+
+          <!-- Alerts View -->
+          <section id="view-alerts" class="view" aria-labelledby="alerts-title">
+            <h1 id="alerts-title" class="h">Alerts & Notifications</h1>
+            <div class="card">
+              <div class="alerts-controls">
+                <select id="alertFilter">
+                  <option value="all">All</option>
+                  <option value="open">Open</option>
+                  <option value="cleared">Cleared</option>
+                </select>
+              </div>
+              <ul id="alertList" class="alert-list"></ul>
+            </div>
+          </section>
+        </main>
+
+        <div id="toasts" class="toasts" aria-live="assertive" aria-atomic="true"></div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>
